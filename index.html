@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MiningCraft — Browser Voxel Game</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { background: #000; overflow: hidden; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+    #ui { position: absolute; inset: 0; pointer-events: none; }
+    #start-screen {
+      position: absolute; inset: 0; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; background: rgba(0,0,0,0.85);
+      color: #fff; text-align: center; z-index: 50; pointer-events: auto;
+    }
+    #start-screen h1 { font-size: 4rem; letter-spacing: 8px; margin-bottom: 1rem; text-transform: uppercase; color: #4ade80; }
+    #start-screen p { font-size: 1.2rem; margin-bottom: 1.5rem; }
+    #btn-start { padding: 1rem 2.5rem; font-size: 1.2rem; background: #4ade80; border: none; border-radius: 6px; cursor: pointer; color: #000; font-weight: bold; pointer-events: auto; }
+    #btn-start:hover { background: #3fdd70; }
+    #hint { margin-top: 1.5rem; font-size: 0.85rem; color: #aaa; max-width: 700px; line-height: 1.5; }
+    #crosshair {
+      position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
+      border: 2px solid rgba(255,255,255,0.8); border-radius: 50%;
+      transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
+    }
+    #crosshair::after {
+      content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px;
+      background: #fff; transform: translate(-50%, -50%); border-radius: 50%;
+    }
+    #hotbar {
+      position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
+      display: flex; gap: 8px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;
+      pointer-events: auto;
+    }
+    .slot { width: 52px; height: 52px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; font-weight: bold; pointer-events: auto; cursor: pointer; }
+    .slot:hover { border-color: #fff; background: rgba(255,255,255,0.15); }
+    .slot.active { border-color: #4ade80; background: rgba(74,222,128,0.2); }
+    #inventory {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 560px; height: 420px; background: rgba(20,20,20,0.95); border: 2px solid #444; border-radius: 10px;
+      padding: 16px; pointer-events: auto; z-index: 60; color: #fff;
+    }
+    #inventory.hidden { display: none; }
+    #inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 8px; }
+    #inv-close { background: transparent; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
+    #inv-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
+    .inv-slot { width: 52px; height: 52px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 0.75rem; }
+    .inv-slot.has-item { background: rgba(255,255,255,0.1); color: #fff; }
+    #debug { position: absolute; top: 1rem; left: 1rem; color: #0f0; font-family: monospace;
+      background: rgba(0,0,0,0.5); padding: 6px; border-radius: 4px; pointer-events: none; }
+    .hidden { display: none !important; }
+    #error { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); color: #ff4444;
+      background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 6px; pointer-events: auto; z-index: 100; display: none; }
+  </style>
+</head>
+<body>
+  <div id="error"></div>
+  <div id="ui">
+    <div id="start-screen">
+      <h1>MININGCRAFT</h1>
+      <p>Klik layar untuk mulai bermain</p>
+      <button id="btn-start">Mulai</button>
+      <div id="hint">WASD = Gerak | Spasi = Lompat | Klik Kiri = Tambang | Klik Kanan = Pasang | 1-9 = Pilih Blok | E = Inventory</div>
+    </div>
+
+    <div id="crosshair"></div>
+
+    <div id="hotbar" class="hidden">
+      <div class="slot" id="slot-0" data-slot="0" style="border: 3px solid #fff;">1</div>
+      <div class="slot" id="slot-1" data-slot="1">2</div>
+      <div class="slot" id="slot-2" data-slot="2">3</div>
+      <div class="slot" id="slot-3" data-slot="3">4</div>
+      <div class="slot" id="slot-4" data-slot="4">5</div>
+      <div class="slot" id="slot-5" data-slot="5">6</div>
+      <div class="slot" id="slot-6" data-slot="6">7</div>
+      <div class="slot" id="slot-7" data-slot="7">8</div>
+      <div class="slot" id="slot-8" data-slot="8">9</div>
+    </div>
+
+    <div id="inventory" class="hidden">
+      <div id="inv-header">INVENTORY <span id="inv-close">X</span></div>
+      <div id="inv-grid"></div>
+    </div>
+
+    <div id="debug" class="hidden">FPS: <span id="fps-val">0</span></div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.158.0/build/three.min.js"></script>
+  <script src="https://unpkg.com/three@0.158.0/examples/js/controls/PointerLockControls.js"></script>
+
+  <script>
+    /* ================= BLOCK DEFINITIONS ================= */
+    const BLOCKS = {
+      GRASS:  { id: 1, name: "Rumput",   color: 0x4ade80, transparent: false },
+      DIRT:   { id: 2, name: "Tanah",    color: 0x8B4513, transparent: false },
+      STONE:  { id: 3, name: "Batu",     color: 0x808080, transparent: false },
+      WOOD:   { id: 4, name: "Kayu",     color: 0x8B4513, transparent: false },
+      LEAVES: { id: 5, name: "Daun",     color: 0x228B22, transparent: true },
+      SAND:   { id: 6, name: "Pasir",    color: 0xF4A460, transparent: false },
+    };
+    const HOTBAR_ORDER = ["GRASS", "DIRT", "STONE", "WOOD", "LEAVES", "SAND"];
+
+    function getBlockType(id) {
+      for (const key in BLOCKS) if (BLOCKS[key].id === id) return BLOCKS[key];
+      return null;
+    }
+    function getBlockByName(name) { return BLOCKS[name] || null; }
+
+    /* ================= PLAYER ================= */
+    class Player {
+      constructor(camera) {
+        this.camera = camera;
+        this.position = new THREE.Vector3(0, 2, 0);
+        this.velocity = new THREE.Vector3(0, 0, 0);
+        this.speed = 5;
+        this.sprintSpeed = 8;
+        this.jumpForce = 6;
+        this.gravity = 30;
+        this.onGround = false;
+      }
+      update(delta, isLocked, keys) {
+        if (!isLocked) return;
+        const targetSpeed = keys.shift ? this.sprintSpeed : this.speed;
+        this.velocity.x *= 0.9;
+        this.velocity.z *= 0.9;
+        const forward = new THREE.Vector3();
+        this.camera.getWorldDirection(forward); forward.y = 0; forward.normalize();
+        const right = new THREE.Vector3().crossVectors(this.camera.up, forward).normalize();
+        const moveDir = new THREE.Vector3();
+        if (keys.w) moveDir.add(forward);
+        if (keys.s) moveDir.sub(forward);
+        if (keys.a) moveDir.add(right);
+        if (keys.d) moveDir.sub(right);
+        if (moveDir.length() > 0) {
+          moveDir.normalize();
+          this.velocity.x += moveDir.x * targetSpeed * 20 * delta;
+          this.velocity.z += moveDir.z * targetSpeed * 20 * delta;
+        }
+        if (keys.space && this.onGround) {
+          this.velocity.y = this.jumpForce;
+          this.onGround = false;
+          keys.space = false;
+        }
+        this.velocity.y -= this.gravity * delta;
+        this.position.x += this.velocity.x * delta;
+        this.position.y += this.velocity.y * delta;
+        this.position.z += this.velocity.z * delta;
+        this.camera.position.copy(this.position).add(new THREE.Vector3(0, 1.6, 0));
+        this.onGround = this.velocity.y <= 0 && this.position.y <= 1.0;
+        if (this.position.y < 0) { this.position.y = 100; this.velocity.set(0,0,0); }
+      }
+    }
+
+    /* ================= WORLD ================= */
+    class World {
+      constructor(scene, chunkSize, renderDistance) {
+        this.scene = scene;
+        this.chunkSize = chunkSize;
+        this.renderDistance = renderDistance;
+        this.chunks = new Map();
+        this.modifiedBlocks = {};
+        this.blockMeshes = [];
+        this.seed = Math.random() * 1000;
+      }
+      hash(x,y,z) { return `${Math.floor(x)},${Math.floor(y)},${Math.floor(z)}`; }
+      chunkKey(cx,cz) { return `${cx},${cz}`; }
+      noise(x,z) {
+        return Math.sin(x*0.1 + this.seed)*2 + Math.sin(z*0.1 + this.seed*0.7)*2 + Math.sin(x*0.05+z*0.05)*3;
+      }
+      getBlockAt(x,y,z) {
+        const key = this.hash(x,y,z);
+        if (this.modifiedBlocks[key] !== undefined) return this.modifiedBlocks[key];
+        const groundY = Math.floor(this.noise(x,z) + 2);
+        if (y === groundY) return BLOCKS.GRASS.id;
+        if (y < groundY && y > groundY - 3) return BLOCKS.DIRT.id;
+        if (y < groundY - 3 && y > 0) return BLOCKS.STONE.id;
+        return 0;
+      }
+      setBlock(x,y,z,id) {
+        const key = this.hash(x,y,z);
+        if (id === 0) delete this.modifiedBlocks[key];
+        else this.modifiedBlocks[key] = id;
+      }
+      setModifiedBlocks(blocks) { this.modifiedBlocks = blocks; this.rebuildAll(); }
+      getAllBlockMeshes() { return this.blockMeshes; }
+      placeBlock(pos,id) {
+        const x=Math.floor(pos.x+0.5), y=Math.floor(pos.y+0.5), z=Math.floor(pos.z+0.5);
+        this.setBlock(x,y,z,id);
+        this.rebuildChunkForPos(x,z);
+      }
+      removeBlock(x,y,z) { this.setBlock(x,y,z,0); this.rebuildChunkForPos(x,z); }
+      rebuildChunkForPos(x,z) {
+        const cx = Math.floor(x/this.chunkSize), cz = Math.floor(z/this.chunkSize);
+        this.buildChunk(cx,cz,true);
+      }
+      rebuildAll() { this.clearChunks(); const cx=0,cz=0;
+        for(let x=cx-this.renderDistance; x<=cx+this.renderDistance; x++)
+          for(let z=cz-this.renderDistance; z<=cz+this.renderDistance; z++)
+            this.buildChunk(x,z,true);
+      }
+      clearChunks() { this.blockMeshes.forEach(m=>this.scene.remove(m)); this.blockMeshes=[]; this.chunks.clear(); }
+      buildChunk(cx,cz,forceRebuild=false) {
+        const key=this.chunkKey(cx,cz);
+        if(!forceRebuild && this.chunks.has(key)) return;
+        if(forceRebuild) {
+          const old=this.blockMeshes.filter(m=>m.userData.chunkKey===key);
+          old.forEach(m=>{ this.scene.remove(m); const i=this.blockMeshes.indexOf(m); if(i!==-1) this.blockMeshes.splice(i,1); });
+        }
+        const startX=cx*this.chunkSize, startZ=cz*this.chunkSize;
+        const blocksByType={};
+        for(let x=0; x<this.chunkSize; x++) {
+          for(let z=0; z<this.chunkSize; z++) {
+            const wx=startX+x, wz=startZ+z;
+            const groundY=Math.floor(this.noise(wx,wz)+2);
+            for(let y=0; y<=groundY+2; y++) {
+              const id=this.getBlockAt(wx,y,wz);
+              if(id!==0) { if(!blocksByType[id]) blocksByType[id]=[]; blocksByType[id].push({x:wx,y:y,z:wz}); }
+            }
+          }
+        }
+        for(const [id, instances] of Object.entries(blocksByType)) {
+          const blockData=Object.values(BLOCKS).find(b=>b.id==id);
+          if(!blockData) continue;
+          const geometry=new THREE.BoxGeometry(1,1,1);
+          const material=new THREE.MeshLambertMaterial({color:blockData.color});
+          const mesh=new THREE.InstancedMesh(geometry,material,instances.length);
+          mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+          mesh.userData.chunkKey=key;
+          const dummy=new THREE.Object3D();
+          instances.forEach((pos,i)=>{ dummy.position.set(pos.x,pos.y,pos.z); dummy.updateMatrix(); mesh.setMatrixAt(i,dummy.matrix); });
+          mesh.instanceMatrix.needsUpdate=true;
+          this.scene.add(mesh);
+          this.blockMeshes.push(mesh);
+        }
+        this.chunks.set(key,true);
+      }
+      update(playerPos) {
+        const cx=Math.floor(playerPos.x/this.chunkSize), cz=Math.floor(playerPos.z/this.chunkSize);
+        for(let x=cx-this.renderDistance; x<=cx+this.renderDistance; x++)
+          for(let z=cz-this.renderDistance; z<=cz+this.renderDistance; z++) {
+            const key=this.chunkKey(x,z);
+            if(!this.chunks.has(key)) this.buildChunk(x,z);
+          }
+      }
+    }
+
+    /* ================= INPUT ================= */
+    class Input {
+      constructor() {
+        this.keys={}; this.justPlaced=false; this.justBroke=false;
+        document.addEventListener("keydown",e=>{
+          const m={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",Space:"space",ShiftLeft:"shift",
+            Digit1:"digit0",Digit2:"digit1",Digit3:"digit2",Digit4:"digit3",Digit5:"digit4",
+            Digit6:"digit5",Digit7:"digit6",Digit8:"digit7",Digit9:"digit8",KeyE:"e"};
+          if(m[e.code]) this.keys[m[e.code]]=true;
+        });
+        document.addEventListener("keyup",e=>{
+          const m={KeyW:"w",KeyS:"s",KeyA:"a",KeyD:"d",Space:"space",ShiftLeft:"shift",
+            Digit1:"digit0",Digit2:"digit1",Digit3:"digit2",Digit4:"digit3",Digit5:"digit4",
+            Digit6:"digit5",Digit7:"digit6",Digit8:"digit7",Digit9:"digit8",KeyE:"e"};
+          if(m[e.code]) this.keys[m[e.code]]=false;
+        });
+        window.addEventListener("mousedown",e=>{
+          if(!document.pointerLockElement) return;
+          if(e.button===0) this.justBroke=true;
+          if(e.button===2) this.justPlaced=true;
+          e.preventDefault();
+        });
+      }
+    }
+
+    /* ================= INVENTORY ================= */
+    class Inventory {
+      constructor() {
+        this.hotbar=new Array(9).fill(null);
+        this.inventory=new Array(36).fill(null);
+        this.selectedSlot=0;
+        this.itemCounts={};
+        this.addItem("Rumput",10);
+        this.addItem("Tanah",10);
+        this.addItem("Batu",10);
+      }
+      addItem(name,c){ this.itemCounts[name]=(this.itemCounts[name]||0)+c;
+        if(!this.hotbar.includes(name)&&this.hotbar.indexOf(null)!==-1)
+          this.hotbar[this.hotbar.indexOf(null)]=name; }
+      removeItem(name,c){
+        this.itemCounts[name]=Math.max(0,(this.itemCounts[name]||0)-c);
+        if(this.itemCounts[name]===0){ const i=this.hotbar.indexOf(name); if(i!==-1) this.hotbar[i]=null; }
+      }
+      hasItem(name,c){ return (this.itemCounts[name]||0)>=c; }
+      getSelectedBlock(){ return this.hotbar[this.selectedSlot]||null; }
+      updateUI(){
+        for(let i=0;i<9;i++){
+          const s=document.getElementById(`slot-${i}`);
+          const name=this.hotbar[i];
+          s.classList.toggle("active", i===this.selectedSlot);
+          if(name){ s.textContent=this.itemCounts[name]>1?this.itemCounts[name]:""; s.style.background="rgba(255,255,255,0.2)"; }
+          else { s.textContent=i+1; s.style.background="rgba(255,255,255,0.05)"; }
+        }
+        const grid=document.getElementById("inv-grid"); grid.innerHTML="";
+        for(let i=0;i<36;i++){ const d=document.createElement("div"); d.className="inv-slot"; d.textContent=""; grid.appendChild(d); }
+      }
+    }
+
+    /* ================= SAVE ================= */
+    class SaveSystem {
+      constructor(){ this.saveKey="miningcraft_save"; this.saveTimer=null; this.player=null; this.world=null; this.inventory=null; }
+      bind(p,w,i){ this.player=p; this.world=w; this.inventory=i; }
+      scheduleSave(){ if(this.saveTimer) clearTimeout(this.saveTimer); this.saveTimer=setTimeout(()=>this.save(),2000); }
+      save(){
+        if(!this.player||!this.world||!this.inventory) return;
+        const data={
+          position:{x:this.player.position.x,y:this.player.position.y,z:this.player.position.z},
+          hotbar:this.inventory.hotbar, inventory:this.inventory.inventory,
+          selectedSlot:this.inventory.selectedSlot, itemCounts:this.inventory.itemCounts,
+          modifiedBlocks:this.world.modifiedBlocks, timestamp:Date.now()
+        };
+        try{ localStorage.setItem(this.saveKey, JSON.stringify(data)); }catch(e){ console.warn("Save gagal",e); }
+      }
+      load(){
+        try{ const r=localStorage.getItem(this.saveKey); if(!r) return null; return JSON.parse(r); }
+        catch(e){ console.warn("Load gagal",e); return null; }
+      }
+    }
+
+    /* ================= MAIN ================= */
+    let scene, camera, renderer, controls, raycaster;
+    let player, world, input, inventory, saveSystem;
+    let highlightMesh=null, lastTime=0, isGameRunning=false;
+    const CHUNK_SIZE=8, RENDER_DISTANCE=4;
+
+    function isLocked(){ return document.pointerLockElement===document.body; }
+    function showError(msg){ const e=document.getElementById("error"); e.textContent=msg; e.style.display="block"; setTimeout(()=>e.style.display="none",4000); }
+
+    function init(){
+      scene=new THREE.Scene(); scene.background=new THREE.Color(0x87CEEB);
+      scene.fog=new THREE.Fog(0x87CEEB,10,RENDER_DISTANCE*CHUNK_SIZE*1.5);
+      camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+      renderer=new THREE.WebGLRenderer({antialias:true});
+      renderer.setSize(window.innerWidth,window.innerHeight);
+      renderer.setPixelRatio(window.devicePixelRatio);
+      document.body.appendChild(renderer.domElement);
+      const amb=new THREE.AmbientLight(0xffffff,0.6); scene.add(amb);
+      const dir=new THREE.DirectionalLight(0xffffff,0.8); dir.position.set(50,100,50); scene.add(dir);
+      controls=new THREE.PointerLockControls(camera, document.body);
+      const btn=document.getElementById("btn-start");
+      const start=document.getElementById("start-screen");
+      btn.addEventListener("click",()=>{
+        document.body.requestPointerLock().catch(()=>showError("Pointer lock diblokir browser. Coba buka lewat localhost/HTTPS."));
+      });
+      document.addEventListener("pointerlockchange",()=>{
+        if(isLocked()){
+          start.style.display="none";
+          document.getElementById("hotbar").classList.remove("hidden");
+          isGameRunning=true; lastTime=performance.now(); animate(0);
+        } else {
+          start.style.display="flex";
+          document.getElementById("hotbar").classList.add("hidden");
+          document.getElementById("inventory").classList.add("hidden");
+          isGameRunning=false;
+        }
+      });
+      document.addEventListener("pointerlockerror",()=>showError("Gagal mengunci mouse."));
+      raycaster=new THREE.Raycaster();
+      const hg=new THREE.BoxGeometry(1,1,1);
+      const hm=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.5});
+      highlightMesh=new THREE.Mesh(hg,hm); highlightMesh.visible=false; scene.add(highlightMesh);
+      player=new Player(camera);
+      world=new World(scene,CHUNK_SIZE,RENDER_DISTANCE);
+      input=new Input();
+      inventory=new Inventory();
+      saveSystem=new SaveSystem(); saveSystem.bind(player,world,inventory);
+      const saved=saveSystem.load();
+      if(saved){
+        player.position.set(saved.position.x,saved.position.y,saved.position.z);
+        camera.position.copy(player.position);
+        inventory.hotbar=saved.hotbar||inventory.hotbar;
+        inventory.inventory=saved.inventory||inventory.inventory;
+        inventory.selectedSlot=saved.selectedSlot||0;
+        inventory.itemCounts=saved.itemCounts||{};
+        world.setModifiedBlocks(saved.modifiedBlocks||{});
+      }
+      inventory.updateUI();
+      window.addEventListener("resize",()=>{
+        camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth,window.innerHeight);
+      });
+      window.addEventListener("beforeunload",()=>saveSystem.save());
+      document.addEventListener("keydown",e=>{
+        if(e.code==="KeyE"&&isGameRunning){
+          const inv=document.getElementById("inventory"); inv.classList.toggle("hidden");
+          if(!inv.classList.contains("hidden")) document.exitPointerLock();
+        }
+        if(e.code==="Escape"&&isGameRunning) document.exitPointerLock();
+      });
+      document.getElementById("inv-close").addEventListener("click",()=>{
+        document.getElementById("inventory").classList.add("hidden");
+        if(isGameRunning) document.body.requestPointerLock();
+      });
+    }
+
+    function getInstPos(mesh,id){ const m=new THREE.Matrix4(); mesh.getMatrixAt(id,m); const p=new THREE.Vector3(); m.decompose(p,new THREE.Quaternion(),new THREE.Vector3()); return p; }
+    function getLookAtBlock(){
+      raycaster.setFromCamera(new THREE.Vector2(0,0),camera);
+      const hits=raycaster.intersectObjects(world.getAllBlockMeshes());
+      if(hits.length>0){
+        const hit=hits[0];
+        const pos=getInstPos(hit.object,hit.instanceId);
+        const normal=hit.face.normal.clone();
+        return {hitPos:pos.clone(), targetPos:pos.clone().add(normal), normal, object:hit.object};
+      }
+      return null;
+    }
+    function handleInput(delta){
+      if(!isGameRunning) return;
+      if(input.justPlaced){ input.justPlaced=false;
+        const look=getLookAtBlock(); if(look){
+          const name=inventory.getSelectedBlock();
+          const data=name?Object.values(BLOCKS).find(b=>b.name===name):null;
+          if(data&&inventory.hasItem(data.name,1)){
+            world.placeBlock(look.targetPos,data.id);
+            inventory.removeItem(data.name,1); inventory.updateUI(); saveSystem.scheduleSave();
+          }
+        }}
+      if(input.justBroke){ input.justBroke=false;
+        const look=getLookAtBlock(); if(look&&look.hitPos){
+          const id=world.getBlockAt(look.hitPos.x,look.hitPos.y,look.hitPos.z);
+          if(id&&id!==0){
+            world.removeBlock(look.hitPos.x,look.hitPos.y,look.hitPos.z);
+            const bt=Object.values(BLOCKS).find(b=>b.id===id);
+            if(bt){ inventory.addItem(bt.name,1); inventory.updateUI(); }
+            saveSystem.scheduleSave();
+          }
+        }}
+      for(let i=0;i<9;i++){
+        if(input.keys[`digit${i}`]){ input.keys[`digit${i}`]=false; inventory.selectedSlot=i; inventory.updateUI(); break; }
+      }
+    }
+    function updateHighlight(){
+      if(!isGameRunning) return;
+      const look=getLookAtBlock();
+      if(look){ highlightMesh.position.copy(look.targetPos).addScalar(0.5); highlightMesh.visible=true; }
+      else highlightMesh.visible=false;
+    }
+    function animate(time){
+      if(!isGameRunning) return;
+      requestAnimationFrame(animate);
+      const delta=(time-lastTime)/1000; lastTime=time;
+      player.update(delta,isLocked(),input.keys);
+      world.update(player.position);
+      handleInput(delta);
+      updateHighlight();
+      renderer.render(scene,camera);
+    }
+    init();
+  </script>
+</body>
+</html>
