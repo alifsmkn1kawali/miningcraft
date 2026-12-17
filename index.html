@@ -10,60 +10,79 @@
     #ui { position: absolute; inset: 0; pointer-events: none; }
     #start-screen {
       position: absolute; inset: 0; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; background: rgba(0,0,0,0.85);
+      align-items: center; justify-content: center; background: linear-gradient(180deg, #1a1a2e 0%, #000 100%);
       color: #fff; text-align: center; z-index: 50; pointer-events: auto;
     }
-    #start-screen h1 { font-size: 4rem; letter-spacing: 8px; margin-bottom: 1rem; text-transform: uppercase; color: #4ade80; }
-    #start-screen p { font-size: 1.2rem; margin-bottom: 1.5rem; }
-    #btn-start { padding: 1rem 2.5rem; font-size: 1.2rem; background: #4ade80; border: none; border-radius: 6px; cursor: pointer; color: #000; font-weight: bold; pointer-events: auto; }
-    #btn-start:hover { background: #3fdd70; }
-    #hint { margin-top: 1.5rem; font-size: 0.85rem; color: #aaa; max-width: 700px; line-height: 1.5; }
+    #start-screen h1 { font-size: 3.5rem; letter-spacing: 6px; margin-bottom: 0.5rem; text-transform: uppercase; color: #4ade80; text-shadow: 0 0 20px rgba(74,222,128,0.4); }
+    #start-screen .subtitle { font-size: 1.1rem; color: #888; margin-bottom: 2rem; }
+    #btn-start {
+      padding: 1.2rem 3rem; font-size: 1.3rem; background: #4ade80; border: none; border-radius: 8px;
+      cursor: pointer; color: #000; font-weight: bold; pointer-events: auto; box-shadow: 0 0 20px rgba(74,222,128,0.5);
+    }
+    #btn-start:hover { background: #3fdd70; transform: scale(1.05); }
+    #btn-start:active { transform: scale(0.95); }
+    #hint { margin-top: 1.5rem; font-size: 0.9rem; color: #666; max-width: 700px; line-height: 1.6; }
     #crosshair {
-      position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
-      border: 2px solid rgba(255,255,255,0.8); border-radius: 50%;
+      position: absolute; top: 50%; left: 50%; width: 18px; height: 18px;
+      border: 2px solid rgba(255,255,255,0.9); border-radius: 50%;
       transform: translate(-50%, -50%); pointer-events: none; z-index: 10;
     }
     #crosshair::after {
-      content: ""; position: absolute; top: 50%; left: 50%; width: 4px; height: 4px;
+      content: ""; position: absolute; top: 50%; left: 50%; width: 5px; height: 5px;
       background: #fff; transform: translate(-50%, -50%); border-radius: 50%;
     }
     #hotbar {
       position: absolute; bottom: 2rem; left: 50%; transform: translateX(-50%);
-      display: flex; gap: 8px; background: rgba(0,0,0,0.5); padding: 10px; border-radius: 8px;
-      pointer-events: auto;
+      display: flex; gap: 8px; background: rgba(0,0,0,0.6); padding: 12px; border-radius: 10px;
+      pointer-events: auto; border: 1px solid rgba(255,255,255,0.2);
     }
-    .slot { width: 52px; height: 52px; background: rgba(255,255,255,0.1); border: 2px solid rgba(255,255,255,0.3); border-radius: 6px;
-      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.9rem; font-weight: bold; pointer-events: auto; cursor: pointer; }
-    .slot:hover { border-color: #fff; background: rgba(255,255,255,0.15); }
-    .slot.active { border-color: #4ade80; background: rgba(74,222,128,0.2); }
+    .slot { width: 56px; height: 56px; background: rgba(255,255,255,0.08); border: 2px solid rgba(255,255,255,0.25); border-radius: 6px;
+      display: flex; align-items: center; justify-content: center; color: #fff; font-size: 0.95rem; font-weight: bold; pointer-events: auto; cursor: pointer; }
+    .slot:hover { border-color: #fff; background: rgba(255,255,255,0.12); }
+    .slot.active { border-color: #4ade80; background: rgba(74,222,128,0.25); box-shadow: 0 0 10px rgba(74,222,128,0.3); }
     #inventory {
       position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-      width: 560px; height: 420px; background: rgba(20,20,20,0.95); border: 2px solid #444; border-radius: 10px;
-      padding: 16px; pointer-events: auto; z-index: 60; color: #fff;
+      width: 600px; max-width: 90vw; height: 450px; max-height: 85vh;
+      background: rgba(15,15,20,0.97); border: 2px solid #4ade80; border-radius: 12px;
+      padding: 20px; pointer-events: auto; z-index: 60; color: #fff;
+      box-shadow: 0 0 40px rgba(74,222,128,0.2);
     }
     #inventory.hidden { display: none; }
-    #inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
-      font-size: 1.2rem; font-weight: bold; border-bottom: 1px solid #444; padding-bottom: 8px; }
-    #inv-close { background: transparent; border: none; color: #fff; font-size: 1.2rem; cursor: pointer; }
-    #inv-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 8px; }
-    .inv-slot { width: 52px; height: 52px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.2);
-      border-radius: 4px; display: flex; align-items: center; justify-content: center; color: #ccc; font-size: 0.75rem; }
-    .inv-slot.has-item { background: rgba(255,255,255,0.1); color: #fff; }
+    #inv-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;
+      font-size: 1.3rem; font-weight: bold; border-bottom: 1px solid #333; padding-bottom: 10px; }
+    #inv-close { background: transparent; border: none; color: #fff; font-size: 1.4rem; cursor: pointer; padding: 4px 10px; border-radius: 4px; }
+    #inv-close:hover { background: rgba(255,255,255,0.1); }
+    #inv-grid { display: grid; grid-template-columns: repeat(8, 1fr); gap: 10px; height: 100%; overflow-y: auto; }
+    .inv-slot { width: 56px; height: 56px; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 5px; display: flex; align-items: center; justify-content: center; color: #aaa; font-size: 0.75rem; }
+    .inv-slot.has-item { background: rgba(255,255,255,0.08); color: #fff; border-color: rgba(74,222,128,0.3); }
     #debug { position: absolute; top: 1rem; left: 1rem; color: #0f0; font-family: monospace;
-      background: rgba(0,0,0,0.5); padding: 6px; border-radius: 4px; pointer-events: none; }
-    .hidden { display: none !important; }
+      background: rgba(0,0,0,0.6); padding: 8px 12px; border-radius: 6px; pointer-events: none; font-size: 0.85rem; border: 1px solid #0f0; }
     #error { position: absolute; top: 1rem; left: 50%; transform: translateX(-50%); color: #ff4444;
-      background: rgba(0,0,0,0.8); padding: 10px 20px; border-radius: 6px; pointer-events: auto; z-index: 100; display: none; }
+      background: rgba(0,0,0,0.85); padding: 12px 24px; border-radius: 8px; pointer-events: auto; z-index: 100;
+      display: none; border: 1px solid #ff4444; max-width: 90vw; text-align: center; }
+    .hidden { display: none !important; }
+    #fallback-controls {
+      position: absolute; bottom: 2rem; right: 2rem; display: flex; flex-direction: column; gap: 8px; pointer-events: auto; z-index: 40;
+    }
+    .btn-fallback { background: rgba(0,0,0,0.5); border: 1px solid #fff; color: #fff; padding: 10px 16px; border-radius: 6px; cursor: pointer; font-size: 0.9rem; }
+    .btn-fallback:hover { background: rgba(255,255,255,0.1); }
+    #mouse-status { position: absolute; top: 1rem; right: 1rem; color: #fff; background: rgba(0,0,0,0.6); padding: 6px 12px; border-radius: 6px; pointer-events: none; font-size: 0.85rem; z-index: 30; }
   </style>
 </head>
 <body>
   <div id="error"></div>
+  <div id="mouse-status">Mouse: Bebas</div>
+
   <div id="ui">
     <div id="start-screen">
       <h1>MININGCRAFT</h1>
-      <p>Klik layar untuk mulai bermain</p>
-      <button id="btn-start">Mulai</button>
-      <div id="hint">WASD = Gerak | Spasi = Lompat | Klik Kiri = Tambang | Klik Kanan = Pasang | 1-9 = Pilih Blok | E = Inventory</div>
+      <div class="subtitle">Browser Voxel Game</div>
+      <button id="btn-start">Mulai Bermain</button>
+      <div id="hint">
+        WASD = Gerak &nbsp;|&nbsp; Spasi = Lompat &nbsp;|&nbsp; Klik Kiri = Tambang &nbsp;|&nbsp; Klik Kanan = Pasang<br>
+        1-9 = Pilih Blok &nbsp;|&nbsp; E = Inventory &nbsp;|&nbsp; Esc = Lepas Mouse
+      </div>
     </div>
 
     <div id="crosshair"></div>
@@ -333,73 +352,88 @@
     const CHUNK_SIZE=8, RENDER_DISTANCE=4;
 
     function isLocked(){ return document.pointerLockElement===document.body; }
-    function showError(msg){ const e=document.getElementById("error"); e.textContent=msg; e.style.display="block"; setTimeout(()=>e.style.display="none",4000); }
+    function showError(msg){ const e=document.getElementById("error"); e.textContent=msg; e.style.display="block"; setTimeout(()=>e.style.display="none",5000); }
+    function updateMouseStatus(){ document.getElementById("mouse-status").textContent = isLocked() ? "Mouse: Kunci (Main)" : "Mouse: Bebas"; }
 
     function init(){
-      scene=new THREE.Scene(); scene.background=new THREE.Color(0x87CEEB);
-      scene.fog=new THREE.Fog(0x87CEEB,10,RENDER_DISTANCE*CHUNK_SIZE*1.5);
-      camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
-      renderer=new THREE.WebGLRenderer({antialias:true});
-      renderer.setSize(window.innerWidth,window.innerHeight);
-      renderer.setPixelRatio(window.devicePixelRatio);
-      document.body.appendChild(renderer.domElement);
-      const amb=new THREE.AmbientLight(0xffffff,0.6); scene.add(amb);
-      const dir=new THREE.DirectionalLight(0xffffff,0.8); dir.position.set(50,100,50); scene.add(dir);
-      controls=new THREE.PointerLockControls(camera, document.body);
-      const btn=document.getElementById("btn-start");
-      const start=document.getElementById("start-screen");
-      btn.addEventListener("click",()=>{
-        document.body.requestPointerLock().catch(()=>showError("Pointer lock diblokir browser. Coba buka lewat localhost/HTTPS."));
-      });
-      document.addEventListener("pointerlockchange",()=>{
-        if(isLocked()){
-          start.style.display="none";
-          document.getElementById("hotbar").classList.remove("hidden");
-          isGameRunning=true; lastTime=performance.now(); animate(0);
-        } else {
-          start.style.display="flex";
-          document.getElementById("hotbar").classList.add("hidden");
-          document.getElementById("inventory").classList.add("hidden");
-          isGameRunning=false;
-        }
-      });
-      document.addEventListener("pointerlockerror",()=>showError("Gagal mengunci mouse."));
-      raycaster=new THREE.Raycaster();
-      const hg=new THREE.BoxGeometry(1,1,1);
-      const hm=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.5});
-      highlightMesh=new THREE.Mesh(hg,hm); highlightMesh.visible=false; scene.add(highlightMesh);
-      player=new Player(camera);
-      world=new World(scene,CHUNK_SIZE,RENDER_DISTANCE);
-      input=new Input();
-      inventory=new Inventory();
-      saveSystem=new SaveSystem(); saveSystem.bind(player,world,inventory);
-      const saved=saveSystem.load();
-      if(saved){
-        player.position.set(saved.position.x,saved.position.y,saved.position.z);
-        camera.position.copy(player.position);
-        inventory.hotbar=saved.hotbar||inventory.hotbar;
-        inventory.inventory=saved.inventory||inventory.inventory;
-        inventory.selectedSlot=saved.selectedSlot||0;
-        inventory.itemCounts=saved.itemCounts||{};
-        world.setModifiedBlocks(saved.modifiedBlocks||{});
-      }
-      inventory.updateUI();
-      window.addEventListener("resize",()=>{
-        camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+      try {
+        scene=new THREE.Scene(); scene.background=new THREE.Color(0x87CEEB);
+        scene.fog=new THREE.Fog(0x87CEEB,10,RENDER_DISTANCE*CHUNK_SIZE*1.5);
+        camera=new THREE.PerspectiveCamera(75,window.innerWidth/window.innerHeight,0.1,1000);
+        renderer=new THREE.WebGLRenderer({antialias:true});
         renderer.setSize(window.innerWidth,window.innerHeight);
-      });
-      window.addEventListener("beforeunload",()=>saveSystem.save());
-      document.addEventListener("keydown",e=>{
-        if(e.code==="KeyE"&&isGameRunning){
-          const inv=document.getElementById("inventory"); inv.classList.toggle("hidden");
-          if(!inv.classList.contains("hidden")) document.exitPointerLock();
+        renderer.setPixelRatio(window.devicePixelRatio);
+        document.body.appendChild(renderer.domElement);
+        const amb=new THREE.AmbientLight(0xffffff,0.6); scene.add(amb);
+        const dir=new THREE.DirectionalLight(0xffffff,0.8); dir.position.set(50,100,50); scene.add(dir);
+        controls=new THREE.PointerLockControls(camera, document.body);
+
+        const btn=document.getElementById("btn-start");
+        const start=document.getElementById("start-screen");
+
+        btn.addEventListener("click",()=>{
+          document.body.requestPointerLock().catch(()=>{
+            showError("Pointer lock diblokir. Coba buka lewat server lokal (Live Server / http-server).");
+          });
+        });
+
+        document.addEventListener("pointerlockchange",()=>{
+          if(isLocked()){
+            start.style.display="none";
+            document.getElementById("hotbar").classList.remove("hidden");
+            document.getElementById("debug").classList.remove("hidden");
+            isGameRunning=true; lastTime=performance.now(); animate(0);
+          } else {
+            start.style.display="flex";
+            document.getElementById("hotbar").classList.add("hidden");
+            document.getElementById("inventory").classList.add("hidden");
+            document.getElementById("debug").classList.add("hidden");
+            isGameRunning=false;
+          }
+          updateMouseStatus();
+        });
+
+        document.addEventListener("pointerlockerror",()=>showError("Gagal mengunci mouse."));
+        raycaster=new THREE.Raycaster();
+        const hg=new THREE.BoxGeometry(1,1,1);
+        const hm=new THREE.MeshBasicMaterial({color:0xffffff,wireframe:true,transparent:true,opacity:0.5});
+        highlightMesh=new THREE.Mesh(hg,hm); highlightMesh.visible=false; scene.add(highlightMesh);
+        player=new Player(camera);
+        world=new World(scene,CHUNK_SIZE,RENDER_DISTANCE);
+        input=new Input();
+        inventory=new Inventory();
+        saveSystem=new SaveSystem(); saveSystem.bind(player,world,inventory);
+        const saved=saveSystem.load();
+        if(saved){
+          player.position.set(saved.position.x,saved.position.y,saved.position.z);
+          camera.position.copy(player.position);
+          inventory.hotbar=saved.hotbar||inventory.hotbar;
+          inventory.inventory=saved.inventory||inventory.inventory;
+          inventory.selectedSlot=saved.selectedSlot||0;
+          inventory.itemCounts=saved.itemCounts||{};
+          world.setModifiedBlocks(saved.modifiedBlocks||{});
         }
-        if(e.code==="Escape"&&isGameRunning) document.exitPointerLock();
-      });
-      document.getElementById("inv-close").addEventListener("click",()=>{
-        document.getElementById("inventory").classList.add("hidden");
-        if(isGameRunning) document.body.requestPointerLock();
-      });
+        inventory.updateUI();
+        window.addEventListener("resize",()=>{
+          camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+          renderer.setSize(window.innerWidth,window.innerHeight);
+        });
+        window.addEventListener("beforeunload",()=>saveSystem.save());
+        document.addEventListener("keydown",e=>{
+          if(e.code==="KeyE"&&isGameRunning){
+            const inv=document.getElementById("inventory"); inv.classList.toggle("hidden");
+            if(!inv.classList.contains("hidden")) document.exitPointerLock();
+          }
+          if(e.code==="Escape"&&isGameRunning) document.exitPointerLock();
+        });
+        document.getElementById("inv-close").addEventListener("click",()=>{
+          document.getElementById("inventory").classList.add("hidden");
+          if(isGameRunning) document.body.requestPointerLock();
+        });
+      } catch(err) {
+        showError("Error memuat game: " + err.message);
+        console.error(err);
+      }
     }
 
     function getInstPos(mesh,id){ const m=new THREE.Matrix4(); mesh.getMatrixAt(id,m); const p=new THREE.Vector3(); m.decompose(p,new THREE.Quaternion(),new THREE.Vector3()); return p; }
